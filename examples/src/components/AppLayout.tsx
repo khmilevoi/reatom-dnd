@@ -2,7 +2,7 @@ import { type ReactNode } from 'react';
 import { reatomComponent } from '@reatom/react';
 
 import { cn } from '@/lib/utils';
-import { gridRoute, kanbanRoute } from '../pages';
+import { gridRoute, kanbanRoute, snapGridRoute } from '../pages';
 
 type AppLayoutProps = {
   children: ReactNode;
@@ -11,6 +11,7 @@ type AppLayoutProps = {
 export const AppLayout = reatomComponent<AppLayoutProps>(({ children }) => {
   const isGridActive = gridRoute.match();
   const isKanbanActive = kanbanRoute.match();
+  const isSnapGridActive = snapGridRoute.match();
 
   return (
     <div className="flex min-h-screen">
@@ -39,6 +40,17 @@ export const AppLayout = reatomComponent<AppLayoutProps>(({ children }) => {
             )}
           >
             Kanban Demo
+          </button>
+          <button
+            onClick={() => snapGridRoute.go()}
+            className={cn(
+              'block w-full text-left px-3 py-2 rounded-md',
+              isSnapGridActive
+                ? 'bg-primary text-primary-foreground'
+                : 'hover:bg-accent',
+            )}
+          >
+            Snap Grid Demo
           </button>
         </nav>
       </aside>

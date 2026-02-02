@@ -27,6 +27,8 @@
 		"examples": "pnpm --filter reatom-dnd-examples dev",
 		"docs": "typedoc",
 		"docs:serve": "npx http-server docs -o",
+		"lint": "oxlint",
+		"lint:fix": "oxlint --fix",
 		"test": "vitest run",
 		"test:watch": "vitest",
 		"test:coverage": "vitest run --coverage"
@@ -44,6 +46,7 @@
 		"@reatom/core": "^1000.1.0",
 		"@types/react": "^19.0.0",
 		"@vitest/coverage-v8": "^4.0.17",
+		"oxlint": "^1.43.0",
 		"react": "^19.0.0",
 		"tsdown": "0.20.0-beta.3",
 		"typedoc": "^0.27.5",

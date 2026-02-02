@@ -116,3 +116,244 @@ export const offsetModifier = (
     };
   };
 };
+
+/**
+ * Configuration options for the snap-to-grid modifier.
+ *
+ * @category Modifiers
+ */
+export type SnapToGridModifierOptions = {
+  /**
+   * Size of grid cells in pixels.
+   *
+   * Can be:
+   * - A `number` - same size for both axes
+   * - An object `{ x, y }` - different sizes for each axis
+   *
+   * @example
+   * ```ts
+   * // 20px grid for both axes
+   * { size: 20 }
+   *
+   * // Different sizes: 50px horizontal, 25px vertical
+   * { size: { x: 50, y: 25 } }
+   * ```
+   */
+  size: number | { x: number; y: number };
+  /**
+   * Offset of the grid origin from (0, 0).
+   *
+   * Useful when your grid doesn't start at the top-left corner of the viewport.
+   *
+   * @defaultValue `{ x: 0, y: 0 }`
+   *
+   * @example
+   * ```ts
+   * // Grid starts at (10, 10) instead of (0, 0)
+   * { size: 20, offset: { x: 10, y: 10 } }
+   * ```
+   */
+  offset?: { x?: number; y?: number };
+};
+
+/**
+ * Creates a position modifier that snaps the overlay position to a grid.
+ *
+ * This modifier rounds the position to the nearest grid point, creating
+ * a "snap" effect during drag operations. Useful for grid-based layouts,
+ * diagram editors, or any UI that requires precise alignment.
+ *
+ * @param options - Grid configuration for size and offset
+ * @returns A position modifier function
+ *
+ * @example Basic grid snap (20x20 pixels)
+ * ```ts
+ * import { reatomDnd, snapToGridModifier } from 'reatom-dnd';
+ *
+ * const dnd = reatomDnd({
+ *   name: 'grid-snap',
+ *   modifiers: [snapToGridModifier({ size: 20 })],
+ * });
+ * ```
+ *
+ * @example Different grid sizes per axis
+ * ```ts
+ * // Snap to 50px horizontally, 25px vertically
+ * const dnd = reatomDnd({
+ *   name: 'asymmetric-grid',
+ *   modifiers: [snapToGridModifier({ size: { x: 50, y: 25 } })],
+ * });
+ * ```
+ *
+ * @example Grid with offset origin
+ * ```ts
+ * // Grid starts at (10, 10) instead of (0, 0)
+ * const dnd = reatomDnd({
+ *   name: 'offset-grid',
+ *   modifiers: [snapToGridModifier({ size: 20, offset: { x: 10, y: 10 } })],
+ * });
+ * ```
+ *
+ * @example Combined with offset modifier
+ * ```ts
+ * // Center overlay under cursor, then snap to grid
+ * const dnd = reatomDnd({
+ *   name: 'centered-grid',
+ *   modifiers: [
+ *     offsetModifier({ x: 'center', y: 'center' }),
+ *     snapToGridModifier({ size: 20 }),
+ *   ],
+ * });
+ * ```
+ *
+ * @category Modifiers
+ */
+export const snapToGridModifier = (
+  options: SnapToGridModifierOptions,
+): PositionModifier => {
+  const gridX = typeof options.size === 'number' ? options.size : options.size.x;
+  const gridY = typeof options.size === 'number' ? options.size : options.size.y;
+  const offsetX = options.offset?.x ?? 0;
+  const offsetY = options.offset?.y ?? 0;
+
+  return ({ position }) => ({
+    x: Math.round((position.x - offsetX) / gridX) * gridX + offsetX,
+    y: Math.round((position.y - offsetY) / gridY) * gridY + offsetY,
+  });
+};
+
+/**
+ * A position modifier with methods for setting and getting the container element.
+ *
+ * @category Modifiers
+ */
+export type RestrictToContainerModifier = PositionModifier & {
+  /**
+   * Sets the container element that bounds the overlay position.
+   * @param node - The container HTML element or null to clear
+   */
+  setNode: (node: HTMLElement | null) => void;
+  /**
+   * Gets the current container element.
+   * @returns The container HTML element or null if not set
+   */
+  getNode: () => HTMLElement | null;
+};
+
+/**
+ * Configuration options for the restrict-to-container modifier.
+ *
+ * @category Modifiers
+ */
+export type RestrictToContainerModifierOptions = {
+  /**
+   * An atom containing the container node.
+   * If provided, the modifier will use this atom instead of internal state.
+   * The atom should have a callable interface that returns `HTMLElement | null`.
+   */
+  node?: () => HTMLElement | null;
+};
+
+/**
+ * Creates a position modifier that restricts the overlay within a container's boundaries.
+ *
+ * This modifier ensures the overlay cannot be dragged outside the specified container element.
+ * The container can be set via:
+ * - The `setNode` method (for use with React refs)
+ * - An external atom passed in options (for integration with existing state)
+ *
+ * @param options - Optional configuration with an external node atom
+ * @returns A position modifier with `setNode` and `getNode` methods
+ *
+ * @example Basic usage with setNode
+ * ```tsx
+ * import { reatomDnd, restrictToContainerModifier } from 'reatom-dnd';
+ *
+ * const containerModifier = restrictToContainerModifier();
+ *
+ * const dnd = reatomDnd({
+ *   name: 'bounded-drag',
+ *   modifiers: [containerModifier],
+ * });
+ *
+ * // In your component
+ * <div ref={node => containerModifier.setNode(node)}>
+ *   <DraggableItem />
+ * </div>
+ * ```
+ *
+ * @example Using an external atom
+ * ```tsx
+ * import { atom } from '@reatom/core';
+ * import { reatomDnd, restrictToContainerModifier } from 'reatom-dnd';
+ *
+ * const containerNodeAtom = atom<HTMLElement | null>(null);
+ *
+ * const containerModifier = restrictToContainerModifier({ node: containerNodeAtom });
+ *
+ * const dnd = reatomDnd({
+ *   name: 'bounded-drag',
+ *   modifiers: [containerModifier],
+ * });
+ *
+ * // In your component
+ * <div ref={node => containerNodeAtom.set(node)}>
+ *   <DraggableItem />
+ * </div>
+ * ```
+ *
+ * @example Combined with other modifiers
+ * ```tsx
+ * const containerModifier = restrictToContainerModifier();
+ *
+ * const dnd = reatomDnd({
+ *   name: 'grid-bounded',
+ *   modifiers: [
+ *     offsetModifier({ x: 'center', y: 'center' }),
+ *     snapToGridModifier({ size: 20 }),
+ *     containerModifier,
+ *   ],
+ * });
+ * ```
+ *
+ * @category Modifiers
+ */
+export const restrictToContainerModifier = (
+  options?: RestrictToContainerModifierOptions,
+): RestrictToContainerModifier => {
+  let internalNode: HTMLElement | null = null;
+
+  const getNode = (): HTMLElement | null => {
+    return options?.node ? options.node() : internalNode;
+  };
+
+  const modifier: RestrictToContainerModifier = ({ position, overlayRect }) => {
+    const containerNode = getNode();
+
+    if (!containerNode) {
+      return position;
+    }
+
+    const containerRect = containerNode.getBoundingClientRect();
+    const overlayWidth = overlayRect?.width ?? 0;
+    const overlayHeight = overlayRect?.height ?? 0;
+
+    const minX = containerRect.left;
+    const maxX = containerRect.right - overlayWidth;
+    const minY = containerRect.top;
+    const maxY = containerRect.bottom - overlayHeight;
+
+    return {
+      x: Math.min(Math.max(position.x, minX), maxX),
+      y: Math.min(Math.max(position.y, minY), maxY),
+    };
+  };
+
+  modifier.setNode = (node: HTMLElement | null) => {
+    internalNode = node;
+  };
+
+  modifier.getNode = getNode;
+
+  return modifier;
+};

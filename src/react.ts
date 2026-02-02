@@ -5,7 +5,6 @@
  */
 
 import {
-  DependencyList,
   RefObject,
   useCallback,
   useEffect,
@@ -15,7 +14,7 @@ import {
   useState,
 } from 'react';
 
-import { Atom, AtomLike, log } from '@reatom/core';
+import { Atom, AtomLike } from '@reatom/core';
 
 import { PRIVATE_META, ReatomDnd } from './types.ts';
 import { DragCallbacks, DropCallbacks } from './utils';

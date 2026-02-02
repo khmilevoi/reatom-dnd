@@ -9,7 +9,6 @@ import {
   atom,
   computed,
   effect,
-  ifChanged,
   onEvent,
   peek,
   rAF,
