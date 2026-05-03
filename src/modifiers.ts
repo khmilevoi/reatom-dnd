@@ -3,7 +3,9 @@
  * @module modifiers
  */
 
-import { PositionModifier } from './types.ts';
+import type { Atom } from '@reatom/core';
+
+import type { PositionModifier } from './types.ts';
 
 /**
  * Value for offset configuration.
@@ -141,15 +143,27 @@ export type SnapToGridModifierOptions = {
    */
   size: number | { x: number; y: number };
   /**
-   * Offset of the grid origin from (0, 0).
+   * Atom containing the grid container node.
    *
-   * Useful when your grid doesn't start at the top-left corner of the viewport.
+   * When provided, the grid origin is based on the container's viewport
+   * position. This keeps snapping aligned with a CSS grid rendered inside
+   * that container while the drag overlay is positioned with `fixed`.
+   *
+   * If the atom returns `null`, the modifier falls back to the global
+   * viewport origin.
+   */
+  node?: Atom<HTMLElement | null>;
+  /**
+   * Offset added to the grid origin.
+   *
+   * When `node` is provided, the offset is added to the container origin.
+   * Otherwise, it is added to the global viewport origin.
    *
    * @defaultValue `{ x: 0, y: 0 }`
    *
    * @example
    * ```ts
-   * // Grid starts at (10, 10) instead of (0, 0)
+   * // Global grid starts at (10, 10) instead of (0, 0)
    * { size: 20, offset: { x: 10, y: 10 } }
    * ```
    */
@@ -163,7 +177,7 @@ export type SnapToGridModifierOptions = {
  * a "snap" effect during drag operations. Useful for grid-based layouts,
  * diagram editors, or any UI that requires precise alignment.
  *
- * @param options - Grid configuration for size and offset
+ * @param options - Grid configuration for size, optional container node, and offset
  * @returns A position modifier function
  *
  * @example Basic grid snap (20x20 pixels)
@@ -187,10 +201,36 @@ export type SnapToGridModifierOptions = {
  *
  * @example Grid with offset origin
  * ```ts
- * // Grid starts at (10, 10) instead of (0, 0)
+ * // Global grid starts at (10, 10) instead of (0, 0)
  * const dnd = reatomDnd({
  *   name: 'offset-grid',
  *   modifiers: [snapToGridModifier({ size: 20, offset: { x: 10, y: 10 } })],
+ * });
+ * ```
+ *
+ * @example Grid aligned to a container
+ * ```tsx
+ * import { atom } from '@reatom/core';
+ * import { reatomDnd, snapToGridModifier } from 'reatom-dnd';
+ *
+ * const containerNodeAtom = atom<HTMLElement | null>(null, 'grid.containerNode');
+ *
+ * const dnd = reatomDnd({
+ *   name: 'container-grid',
+ *   modifiers: [snapToGridModifier({ size: 20, node: containerNodeAtom })],
+ * });
+ *
+ * // In your component
+ * <div ref={node => containerNodeAtom.set(node)} />
+ * ```
+ *
+ * @example Container grid with offset
+ * ```ts
+ * // Offset is added after the container's viewport position is used as origin
+ * snapToGridModifier({
+ *   size: 20,
+ *   node: containerNodeAtom,
+ *   offset: { x: 10, y: 10 },
  * });
  * ```
  *
@@ -213,13 +253,17 @@ export const snapToGridModifier = (
 ): PositionModifier => {
   const gridX = typeof options.size === 'number' ? options.size : options.size.x;
   const gridY = typeof options.size === 'number' ? options.size : options.size.y;
-  const offsetX = options.offset?.x ?? 0;
-  const offsetY = options.offset?.y ?? 0;
 
-  return ({ position }) => ({
-    x: Math.round((position.x - offsetX) / gridX) * gridX + offsetX,
-    y: Math.round((position.y - offsetY) / gridY) * gridY + offsetY,
-  });
+  return ({ position }) => {
+    const nodeRect = options.node?.()?.getBoundingClientRect();
+    const offsetX = (nodeRect?.left ?? 0) + (options.offset?.x ?? 0);
+    const offsetY = (nodeRect?.top ?? 0) + (options.offset?.y ?? 0);
+
+    return {
+      x: Math.round((position.x - offsetX) / gridX) * gridX + offsetX,
+      y: Math.round((position.y - offsetY) / gridY) * gridY + offsetY,
+    };
+  };
 };
 
 /**

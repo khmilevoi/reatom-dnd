@@ -58,7 +58,7 @@ const DragOverlay = reatomComponent(() => {
 export const SnapGridDemo = reatomComponent(() => {
   return (
     <div
-      ref={(node) => containerNodeAtom.set(node)}
+      ref={(node) => void containerNodeAtom.set(node)}
       className="relative h-screen w-full overflow-hidden bg-gray-50"
     >
       {/* Grid background */}
