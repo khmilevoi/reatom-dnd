@@ -106,6 +106,30 @@ See the [examples](https://github.com/khmilevoi/reatom-dnd/tree/main/examples) d
 
 Try it online: [StackBlitz](https://stackblitz.com/~/github.com/khmilevoi/reatom-dnd)
 
+## E2E tests
+
+The Kanban demo has Chromium Playwright coverage for card transfers and column
+reordering. Install the browser once after installing dependencies:
+
+```bash
+pnpm exec playwright install chromium
+```
+
+Run headlessly:
+
+```bash
+pnpm test:e2e
+```
+
+For interactive debugging:
+
+```bash
+pnpm test:e2e:ui
+```
+
+On failure, inspect `playwright-report/` and `test-results/`. GitHub Actions
+uploads both directories as workflow artifacts when E2E fails.
+
 ## License
 
 MIT
