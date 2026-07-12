@@ -32,6 +32,10 @@ async function dragToLocator(page: Page, source: Locator, target: Locator) {
   await page.mouse.up()
 }
 
+function columnTitles(page: Page) {
+  return page.locator('[data-testid^="kanban-column-title-"]')
+}
+
 test.beforeEach(async ({ page }) => {
   await page.goto('/kanban')
 })
@@ -69,4 +73,24 @@ test('moves the only Done card to To Do and shows Done empty state', async ({ pa
   )
   await expect(page.getByTestId('kanban-column-count-todo')).toHaveText('3')
   await expect(page.getByTestId('kanban-column-count-done')).toHaveText('0')
+})
+
+test('moves Done to the beginning of the board', async ({ page }) => {
+  await dragToLocator(
+    page,
+    page.getByTestId('kanban-column-header-done'),
+    page.getByTestId('kanban-column-drop-zone-start'),
+  )
+
+  await expect(columnTitles(page)).toHaveText(['Done', 'To Do', 'In Progress'])
+})
+
+test('moves To Do after Done at the end of the board', async ({ page }) => {
+  await dragToLocator(
+    page,
+    page.getByTestId('kanban-column-header-todo'),
+    page.getByTestId('kanban-column-drop-zone-after-done'),
+  )
+
+  await expect(columnTitles(page)).toHaveText(['In Progress', 'Done', 'To Do'])
 })
