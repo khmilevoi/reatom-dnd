@@ -51,3 +51,22 @@ test('moves a card from To Do to In Progress', async ({ page }) => {
   await expect(page.getByTestId('kanban-column-count-todo')).toHaveText('1')
   await expect(page.getByTestId('kanban-column-count-in-progress')).toHaveText('3')
 })
+
+test('moves the only Done card to To Do and shows Done empty state', async ({ page }) => {
+  const todoCards = page.getByTestId('kanban-card-list-todo')
+  const doneCards = page.getByTestId('kanban-card-list-done')
+
+  await dragToLocator(
+    page,
+    page.getByTestId('kanban-card-card-5'),
+    todoCards,
+  )
+
+  await expect(todoCards).toContainText('Project setup')
+  await expect(doneCards).not.toContainText('Project setup')
+  await expect(page.getByTestId('kanban-empty-state-done')).toHaveText(
+    'Drop cards here',
+  )
+  await expect(page.getByTestId('kanban-column-count-todo')).toHaveText('3')
+  await expect(page.getByTestId('kanban-column-count-done')).toHaveText('0')
+})
