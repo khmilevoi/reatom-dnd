@@ -18,10 +18,11 @@ export default defineConfig({
   },
   projects: [{ name: 'chromium', use: { browserName: 'chromium' } }],
   webServer: {
-    command:
-      'pnpm --filter reatom-dnd-examples dev -- --host 127.0.0.1 --port 4173',
+    command: 'pnpm --dir examples dev -- --host 127.0.0.1 --port 4173',
     url: baseURL,
     timeout: 120_000,
     reuseExistingServer: !process.env.CI,
+    stdout: 'pipe',
+    stderr: 'pipe',
   },
 })
