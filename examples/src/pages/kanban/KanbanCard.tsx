@@ -27,6 +27,7 @@ export const KanbanCard = reatomComponent<KanbanCardProps>(({ card, columnId }) 
   return (
     <div
       ref={setNodeRef}
+      data-testid={'kanban-card-' + card.id}
       className={cn(
         'group flex cursor-grab select-none items-center gap-2 rounded-lg border bg-card p-3 shadow-sm',
         'transition-all duration-200 hover:shadow-md',

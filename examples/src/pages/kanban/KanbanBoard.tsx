@@ -13,6 +13,7 @@ type DropZoneProps = {
 
 const ColumnDropZone = reatomComponent<DropZoneProps>(({ afterColumn }) => {
   const id = afterColumn ? `drop-after-${afterColumn.id}` : 'drop-start';
+  const dropZonePosition = afterColumn ? 'after-' + afterColumn.id : 'start';
 
   const { setNodeRef } = useDroppable(columnsDnd, {
     id,
@@ -22,6 +23,7 @@ const ColumnDropZone = reatomComponent<DropZoneProps>(({ afterColumn }) => {
   return (
     <div
       ref={setNodeRef}
+      data-testid={'kanban-column-drop-zone-' + dropZonePosition}
       className={cn(
         'h-full w-4 shrink-0 transition-colors duration-150',
       )}
@@ -33,7 +35,10 @@ export const KanbanBoard = reatomComponent(() => {
   const columns = columnsLL.array();
 
   return (
-    <div className="flex h-full flex-col bg-background p-6">
+    <div
+      data-testid="kanban-board"
+      className="flex h-full flex-col bg-background p-6"
+    >
       {/* Overlays */}
       <CardOverlay />
       <ColumnOverlay />

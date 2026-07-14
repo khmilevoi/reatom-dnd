@@ -29,7 +29,9 @@
 		"lint:fix": "oxlint --fix",
 		"test": "vitest run",
 		"test:watch": "vitest",
-		"test:coverage": "vitest run --coverage"
+		"test:coverage": "vitest run --coverage",
+		"test:e2e": "playwright test",
+		"test:e2e:ui": "playwright test --ui"
 	},
 	"peerDependencies": {
 		"@reatom/core": ">=1000.0.0",
@@ -41,6 +43,7 @@
 		}
 	},
 	"devDependencies": {
+		"@playwright/test": "^1.61.1",
 		"@reatom/core": "^1000.1.0",
 		"@types/react": "^19.0.0",
 		"@vitest/coverage-v8": "^4.0.17",

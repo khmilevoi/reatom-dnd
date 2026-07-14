@@ -5,3 +5,5 @@ dist/
 examples/node_modules/
 .typedoc/
 coverage/
+playwright-report/
+test-results/
